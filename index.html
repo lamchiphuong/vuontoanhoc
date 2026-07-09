@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Vườn Toán Học</title>
+<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4720/4720458.png">
+<link rel="shortcut icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/4720/4720458.png">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/4720/4720458.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-top:#EAF6FF;
+    --bg-bottom:#FFF3E0;
+    --pink:#9FE0FF;
+    --pink-dark:#3FA9E0;
+    --blue:#6EC6FF;
+    --blue-dark:#4FB0EA;
+    --green:#7ED957;
+    --green-dark:#5FBF3B;
+    --yellow:#FFD166;
+    --yellow-dark:#F2B33D;
+    --ink:#4A4453;
+    --ink-soft:#8A8393;
+    --card:#FFFFFF;
+    --danger:#FF6B6B;
+    --radius-lg:28px;
+    --radius-md:20px;
+    --radius-sm:14px;
+    --shadow: 0 10px 24px rgba(74,68,83,0.12);
+    --shadow-sm: 0 4px 10px rgba(74,68,83,0.10);
+    font-size: 16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    font-family:'Quicksand', sans-serif;
+    color:var(--ink);
+    background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    overscroll-behavior:none;
+    -webkit-user-select:none; user-select:none;
+  }
+  h1,h2,h3,.display{ font-family:'Baloo 2', sans-serif; }
+  #app{
+    max-width:480px; margin:0 auto;
+    min-height:100vh; min-height:100dvh;
+    display:flex; flex-direction:column;
+    padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 16px) 16px;
+    position:relative;
+    overflow:hidden;
+  }
+  .screen{ display:none; flex-direction:column; flex:1; animation: fadeIn .35s ease; padding-top:18px;}
+  .screen.active{ display:flex; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .bg-decor{position:absolute; font-size:34px; opacity:0.35; pointer-events:none; filter:saturate(0.9);}
+
+  /* ---------- Shared bits ---------- */
+  .logo-row{ display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:6px;}
+  .logo-row .emoji{font-size:34px;}
+  .logo-row h1{ font-size:26px; color:var(--pink-dark); margin:0; letter-spacing:0.5px;}
+  .subtitle{ text-align:center; color:var(--ink-soft); font-weight:600; margin:0 0 22px; font-size:14px;}
+
+  .card{ background:var(--card); border-radius:var(--radius-lg); box-shadow:var(--shadow); padding:20px;}
+
+  button{ font-family:'Baloo 2', sans-serif; border:none; cursor:pointer; }
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; padding:16px; border-radius:var(--radius-md);
+    font-size:18px; font-weight:700; color:#fff;
+    box-shadow: var(--shadow-sm);
+    transition: transform .12s ease, filter .12s ease;
+  }
+  .btn:active{ transform: scale(0.96); filter:brightness(0.97); }
+  .btn-pink{ background: linear-gradient(135deg, var(--pink), var(--pink-dark)); }
+  .btn-blue{ background: linear-gradient(135deg, var(--blue), var(--blue-dark)); }
+  .btn-green{ background: linear-gradient(135deg, var(--green), var(--green-dark)); }
+  .btn-yellow{ background: linear-gradient(135deg, var(--yellow), var(--yellow-dark)); color:var(--ink);}
+  .btn-ghost{ background:#fff; color:var(--ink); border:2px solid #eee; box-shadow:none; }
+  .btn:disabled{ opacity:0.5; }
+
+  .icon-btn{ background:transparent; box-shadow:none; padding:8px; font-size:20px; color:var(--ink-soft); }
+
+  /* ---------- LOGIN ---------- */
+  .account-grid{ display:flex; gap:14px; margin-bottom:20px; }
+  .account-card{
+    flex:1; background:#fff; border-radius:var(--radius-md); padding:16px 8px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    border:3px solid transparent; box-shadow:var(--shadow-sm);
+    transition: all .15s ease;
+  }
+  .account-card .avatar-circle{
+    width:60px; height:60px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:32px; background:#EAF7FF;
+  }
+  .account-card.cow .avatar-circle{ background:#F0FBEA; }
+  .account-card span{ font-weight:700; font-size:14px; text-align:center;}
+  .account-card.selected{ border-color:var(--pink); background:#EAF7FF; }
+  .account-card.cow.selected{ border-color:var(--green); background:#F5FFF0; }
+
+  .field-label{ font-size:13px; font-weight:700; color:var(--ink-soft); margin:0 0 6px 4px; }
+  .password-wrap{ position:relative; margin-bottom:14px; }
+  .password-wrap input{
+    width:100%; padding:14px 46px 14px 16px; border-radius:var(--radius-sm);
+    border:2px solid #ECEAF1; font-size:16px; font-family:'Quicksand',sans-serif; font-weight:600;
+    color:var(--ink); background:#FAFAFC;
+  }
+  .password-wrap input:focus{ outline:none; border-color:var(--blue); background:#fff; }
+  .toggle-eye{
+    position:absolute; right:6px; top:50%; transform:translateY(-50%);
+    width:36px; height:36px; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; background:transparent; color:var(--ink-soft);
+  }
+  .toggle-eye:active{ background:#F0F0F5; }
+  .error-msg{ color:var(--danger); font-size:13px; font-weight:700; margin:-6px 0 12px 4px; min-height:16px; }
+
+  /* ---------- GRADE SELECT ---------- */
+  .grade-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .grade-card{
+    background:#fff; border-radius:var(--radius-md); padding:20px 10px;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    box-shadow:var(--shadow-sm); border:3px solid transparent;
+  }
+  .grade-card .g-emoji{ font-size:30px; }
+  .grade-card .g-title{ font-weight:800; font-size:16px; }
+  .grade-card .g-sub{ font-size:12px; color:var(--ink-soft); font-weight:600; }
+  .grade-card.g1{ }
+  .grade-card:active{ transform:scale(0.96); }
+  .grade-card.current{ border-color:var(--pink); }
+
+  /* ---------- HOME ---------- */
+  .topbar{ display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .topbar .avatar-circle{ width:52px; height:52px; border-radius:50%; background:#EAF7FF; display:flex; align-items:center; justify-content:center; font-size:28px; flex:none;}
+  .topbar .who{ flex:1; }
+  .topbar .who .name{ font-weight:800; font-size:17px; line-height:1.1; }
+  .topbar .who .grade-tag{ font-size:12px; font-weight:700; color:var(--blue-dark); background:#EAF6FF; padding:2px 10px; border-radius:20px; display:inline-block; margin-top:4px;}
+  .points-pill{ display:flex; align-items:center; gap:4px; background:#FFF7E0; color:var(--yellow-dark); font-weight:800; font-size:14px; padding:6px 12px; border-radius:20px; }
+
+  .section-title{ font-size:15px; font-weight:800; color:var(--ink); margin:0 0 10px 2px; display:flex; align-items:center; gap:6px;}
+
+  .attendance-card{ margin-bottom:16px; }
+  .week-row{ display:flex; justify-content:space-between; margin:12px 0 14px; }
+  .day-dot{ display:flex; flex-direction:column; align-items:center; gap:6px; font-size:11px; font-weight:700; color:var(--ink-soft); }
+  .day-dot .flower{ width:30px; height:30px; border-radius:50%; background:#F1EFF5; display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .day-dot.done .flower{ background: linear-gradient(135deg, var(--green), var(--green-dark)); }
+  .day-dot.today .flower{ box-shadow:0 0 0 3px var(--yellow); }
+  .streak-line{ text-align:center; font-size:13px; font-weight:700; color:var(--ink-soft); margin-bottom:12px;}
+
+  .path-card{ margin-bottom:16px; }
+  .stones-row{ display:flex; justify-content:space-between; align-items:flex-end; margin:16px 4px 18px; position:relative;}
+  .stones-row::before{ content:''; position:absolute; left:16px; right:16px; top:16px; height:4px; background:#F0EEF4; border-radius:2px; z-index:0;}
+  .stone{ width:34px; height:34px; border-radius:50%; background:#F0EEF4; display:flex; align-items:center; justify-content:center; font-size:16px; z-index:1; border:3px solid var(--bg-top); }
+  .stone.done{ background: linear-gradient(135deg, var(--pink), var(--pink-dark)); }
+  .stone.active-stone{ box-shadow:0 0 0 3px var(--blue); }
+
+  .progress-text{ text-align:center; font-weight:700; font-size:14px; color:var(--ink-soft); margin-bottom:14px;}
+  .all-done-banner{ text-align:center; background:#F0FFF0; border-radius:var(--radius-sm); padding:14px; font-weight:700; color:var(--green-dark); margin-bottom:14px; }
+
+  .bottom-actions{ margin-top:auto; display:flex; flex-direction:column; gap:10px; padding-top:14px; }
+  .link-row{ text-align:center; margin-top:12px; }
+  .link-btn{ background:none; color:var(--ink-soft); font-weight:700; font-size:13px; text-decoration:underline; }
+
+  /* ---------- QUIZ ---------- */
+  .quiz-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .quiz-progress-text{ font-weight:800; color:var(--ink-soft); font-size:14px; }
+  .mascot-bubble{ text-align:center; margin-bottom:6px; font-size:44px; transition:transform .2s ease; }
+  .question-card{ text-align:center; padding:30px 20px; margin-bottom:20px; }
+  .question-card .q-text{ font-size:30px; font-weight:800; color:var(--ink); font-family:'Baloo 2',sans-serif;}
+  .choices-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;}
+  .choice-btn{
+    background:#fff; border:3px solid #EFEDF3; border-radius:var(--radius-md);
+    padding:18px 8px; font-size:20px; font-weight:800; color:var(--ink);
+    box-shadow:var(--shadow-sm);
+  }
+  .choice-btn:active{ transform:scale(0.96); }
+  .choice-btn.correct{ background:#EAFBE7; border-color:var(--green); color:var(--green-dark); }
+  .choice-btn.wrong{ background:#FFEDED; border-color:var(--danger); color:var(--danger); }
+  .choice-btn.disabled{ pointer-events:none; opacity:0.65; }
+
+  .feedback-msg{ text-align:center; font-weight:800; font-size:15px; min-height:22px; margin-bottom:8px; }
+  .feedback-msg.good{ color:var(--green-dark); }
+  .feedback-msg.bad{ color:var(--danger); }
+
+  /* ---------- RESULT ---------- */
+  .result-emoji{ font-size:64px; text-align:center; margin-bottom:6px; }
+  .result-title{ text-align:center; font-size:22px; margin:0 0 4px; }
+  .result-sub{ text-align:center; color:var(--ink-soft); font-weight:600; margin-bottom:20px;}
+  .stars-row{ display:flex; justify-content:center; gap:8px; font-size:32px; margin-bottom:22px; }
+  .result-stats{ display:flex; justify-content:space-around; margin-bottom:20px; }
+  .stat{ text-align:center; }
+  .stat .num{ font-size:22px; font-weight:800; color:var(--pink-dark); font-family:'Baloo 2',sans-serif;}
+  .stat .lbl{ font-size:12px; font-weight:700; color:var(--ink-soft);}
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:20px;
+    font-weight:700; font-size:13px; z-index:999; opacity:0; transition:opacity .25s ease;
+    pointer-events:none;
+  }
+  .toast.show{ opacity:0.95; }
+
+  .loading-spin{ display:inline-block; width:16px; height:16px; border:3px solid rgba(255,255,255,0.4); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+
+  .header-logout{ margin-left:auto; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ LOGIN SCREEN ============ -->
+  <div class="screen active" id="screen-login">
+    <div class="logo-row"><span class="emoji">🌱</span><h1>Vườn Toán Học</h1></div>
+    <p class="subtitle">Chọn bạn của em và cùng học toán nhé!</p>
+
+    <div class="account-grid">
+      <div class="account-card bear" id="acc-labubu" onclick="selectAccount('Labubu')">
+        <div class="avatar-circle">🐻</div>
+        <span>Labubu</span>
+      </div>
+      <div class="account-card cow" id="acc-luuluu" onclick="selectAccount('LuuLuuDangiu')">
+        <div class="avatar-circle">🐄</div>
+        <span>LuuLuuDangiu</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="field-label">Mật khẩu</p>
+      <div class="password-wrap">
+        <input type="password" id="pwd-input" placeholder="Nhập mật khẩu" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="toggle-eye" id="eye-btn" onclick="togglePwd()">🙈</button>
+      </div>
+      <p class="error-msg" id="login-error"></p>
+      <button class="btn btn-pink" id="login-btn" onclick="doLogin()">Đăng nhập</button>
+    </div>
+  </div>
+
+  <!-- ============ GRADE SELECT SCREEN ============ -->
+  <div class="screen" id="screen-grade">
+    <div class="logo-row"><span class="emoji">🎒</span><h1 style="font-size:22px;">Chọn lớp học</h1></div>
+    <p class="subtitle" id="grade-subtitle">Em đang học lớp mấy vậy?</p>
+    <div class="grade-grid">
+      <div class="grade-card" data-grade="1" onclick="selectGrade(1)"><span class="g-emoji">🌼</span><span class="g-title">Lớp 1</span><span class="g-sub">Cộng trừ trong 20</span></div>
+      <div class="grade-card" data-grade="2" onclick="selectGrade(2)"><span class="g-emoji">🌻</span><span class="g-title">Lớp 2</span><span class="g-sub">Cộng trừ trong 100</span></div>
+      <div class="grade-card" data-grade="3" onclick="selectGrade(3)"><span class="g-emoji">🌸</span><span class="g-title">Lớp 3</span><span class="g-sub">Nhân chia bảng cửu chương</span></div>
+      <div class="grade-card" data-grade="4" onclick="selectGrade(4)"><span class="g-emoji">🌺</span><span class="g-title">Lớp 4</span><span class="g-sub">Số lớn & phân số</span></div>
+      <div class="grade-card" data-grade="5" onclick="selectGrade(5)"><span class="g-emoji">🌷</span><span class="g-title">Lớp 5</span><span class="g-sub">Phân số & số thập phân</span></div>
+    </div>
+    <div class="bottom-actions">
+      <button class="btn btn-ghost" onclick="goHomeIfGradeSet()">⬅️ Quay lại</button>
+    </div>
+  </div>
+
+  <!-- ============ HOME SCREEN ============ -->
+  <div class="screen" id="screen-home">
+    <div class="topbar">
+      <div class="avatar-circle" id="home-avatar">🐻</div>
+      <div class="who">
+        <div class="name" id="home-name">Labubu</div>
+        <div class="grade-tag" id="home-grade-tag" onclick="openGradeFromHome()">Lớp 1 · đổi lớp</div>
+      </div>
+      <div class="points-pill">⭐ <span id="home-points">0</span></div>
+      <button class="icon-btn header-logout" onclick="doLogout()" title="Đăng xuất">🚪</button>
+    </div>
+
+    <div class="card attendance-card">
+      <div class="section-title">📅 Điểm danh hôm nay</div>
+      <div class="week-row" id="week-row"></div>
+      <div class="streak-line" id="streak-line">Chuỗi điểm danh: 0 ngày 🔥</div>
+      <button class="btn btn-yellow" id="attend-btn" onclick="doAttendance()">Điểm danh ngay ☀️</button>
+    </div>
+
+    <div class="card path-card">
+      <div class="section-title">🧮 Nhiệm vụ hôm nay (5 bài)</div>
+      <div class="stones-row" id="stones-row"></div>
+      <div class="progress-text" id="progress-text">0 / 5 nhiệm vụ đã hoàn thành</div>
+      <button class="btn btn-blue" id="start-task-btn" onclick="startNextTask()">Bắt đầu nhiệm vụ 🚀</button>
+    </div>
+  </div>
+
+  <!-- ============ QUIZ SCREEN ============ -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-top">
+      <button class="icon-btn" onclick="exitQuiz()">✖️</button>
+      <div class="quiz-progress-text" id="quiz-progress-text">Câu 1 / 5</div>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="mascot-bubble" id="mascot-bubble">🐻</div>
+    <div class="card question-card">
+      <div class="q-text" id="q-text">5 + 3 = ?</div>
+    </div>
+    <div class="feedback-msg" id="feedback-msg"></div>
+    <div class="choices-grid" id="choices-grid"></div>
+  </div>
+
+  <!-- ============ RESULT SCREEN ============ -->
+  <div class="screen" id="screen-result">
+    <div style="margin-top:30px;">
+      <div class="result-emoji" id="result-emoji">🎉</div>
+      <h2 class="result-title">Tuyệt vời lắm!</h2>
+      <p class="result-sub" id="result-sub">Em đã hoàn thành nhiệm vụ hôm nay</p>
+      <div class="stars-row" id="stars-row"></div>
+      <div class="card">
+        <div class="result-stats">
+          <div class="stat"><div class="num" id="res-correct">5</div><div class="lbl">Câu đúng</div></div>
+          <div class="stat"><div class="num" id="res-points">+10</div><div class="lbl">Điểm nhận</div></div>
+          <div class="stat"><div class="num" id="res-total">125</div><div class="lbl">Tổng điểm</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-actions">
+      <button class="btn btn-pink" onclick="backToHome()">Về trang chủ 🏠</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG
+========================================================= */
+const FIREBASE_URL = "https://carrent-d0f8c-default-rtdb.firebaseio.com";
+const ACCOUNTS = {
+  "Labubu": { password: "volamgiahung2016", avatar: "bear", emoji: "🐻" },
+  "LuuLuuDangiu": { password: "nguyenlamannhien2019", avatar: "cow", emoji: "🐄" }
+};
+const DAILY_TASK_COUNT = 5;
+
+let selectedAccount = null;
+let pwdVisible = false;
+let currentUser = null;   // username
+let userData = null;      // data object from firebase
+let quizState = null;     // { questions:[], index, correctCount }
+
+/* =========================================================
+   UTIL
+========================================================= */
+function todayStr(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+/* =========================================================
+   FIREBASE (REST API - Realtime Database)
+========================================================= */
+async function fbGetUser(username){
+  try{
+    const res = await fetch(`${FIREBASE_URL}/users/${username}.json`);
+    if(!res.ok) throw new Error('fetch failed');
+    return await res.json();
+  }catch(e){
+    console.error("Firebase GET error", e);
+    return null;
+  }
+}
+async function fbSaveUser(username, data){
+  try{
+    const res = await fetch(`${FIREBASE_URL}/users/${username}.json`, {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    if(!res.ok) throw new Error('save failed');
+    return true;
+  }catch(e){
+    console.error("Firebase SAVE error", e);
+    showToast("⚠️ Không lưu được dữ liệu, kiểm tra mạng nhé");
+    return false;
+  }
+}
+
+function defaultUserData(username){
+  return {
+    displayName: username,
+    avatar: ACCOUNTS[username].avatar,
+    grade: 0,
+    points: 0,
+    streak: 0,
+    attendance: {},
+    daily: { date: todayStr(), completed: 0, correct: 0 }
+  };
+}
+
+/* =========================================================
+   LOGIN
+========================================================= */
+function selectAccount(username){
+  selectedAccount = username;
+  document.getElementById('acc-labubu').classList.toggle('selected', username==='Labubu');
+  document.getElementById('acc-luuluu').classList.toggle('selected', username==='LuuLuuDangiu');
+  document.getElementById('login-error').textContent = '';
+}
+function togglePwd(){
+  pwdVisible = !pwdVisible;
+  const input = document.getElementById('pwd-input');
+  input.type = pwdVisible ? 'text' : 'password';
+  document.getElementById('eye-btn').textContent = pwdVisible ? '🐵' : '🙈';
+}
+async function doLogin(){
+  const errEl = document.getElementById('login-error');
+  errEl.textContent = '';
+  if(!selectedAccount){
+    errEl.textContent = 'Em hãy chọn một tài khoản nhé!';
+    return;
+  }
+  const pwd = document.getElementById('pwd-input').value;
+  if(pwd !== ACCOUNTS[selectedAccount].password){
+    errEl.textContent = 'Mật khẩu chưa đúng, thử lại nhé!';
+    return;
+  }
+  const btn = document.getElementById('login-btn');
+  const originalHtml = btn.innerHTML;
+  btn.innerHTML = '<span class="loading-spin"></span> Đang đăng nhập...';
+  btn.disabled = true;
+
+  currentUser = selectedAccount;
+  let data = await fbGetUser(currentUser);
+  if(!data){
+    data = defaultUserData(currentUser);
+    await fbSaveUser(currentUser, data);
+  }
+  // reset daily counter if new day
+  if(!data.daily || data.daily.date !== todayStr()){
+    data.daily = { date: todayStr(), completed: 0, correct: 0 };
+  }
+  if(!data.attendance) data.attendance = {};
+  if(typeof data.streak !== 'number') data.streak = 0;
+  if(typeof data.points !== 'number') data.points = 0;
+  userData = data;
+
+  localStorage.setItem('vth_current_user', currentUser);
+
+  btn.innerHTML = originalHtml;
+  btn.disabled = false;
+  document.getElementById('pwd-input').value = '';
+
+  if(!userData.grade || userData.grade < 1){
+    showScreen('screen-grade');
+    document.getElementById('grade-subtitle').textContent = 'Em đang học lớp mấy vậy?';
+  } else {
+    enterHome();
+  }
+}
+
+function doLogout(){
+  localStorage.removeItem('vth_current_user');
+  currentUser = null;
+  userData = null;
+  selectedAccount = null;
+  document.getElementById('acc-labubu').classList.remove('selected');
+  document.getElementById('acc-luuluu').classList.remove('selected');
+  document.getElementById('pwd-input').value = '';
+  showScreen('screen-login');
+}
+
+/* =========================================================
+   GRADE SELECT
+========================================================= */
+function selectGrade(g){
+  userData.grade = g;
+  fbSaveUser(currentUser, userData);
+  enterHome();
+}
+function openGradeFromHome(){
+  document.getElementById('grade-subtitle').textContent = 'Đổi lớp học của em';
+  showScreen('screen-grade');
+}
+function goHomeIfGradeSet(){
+  if(userData && userData.grade >= 1){
+    enterHome();
+  } else {
+    showToast('Em hãy chọn một lớp trước nhé!');
+  }
+}
+
+/* =========================================================
+   HOME
+========================================================= */
+function enterHome(){
+  renderHome();
+  showScreen('screen-home');
+}
+function renderHome(){
+  const acc = ACCOUNTS[currentUser];
+  document.getElementById('home-avatar').textContent = acc.emoji;
+  document.getElementById('home-name').textContent = userData.displayName;
+  document.getElementById('home-grade-tag').textContent = `Lớp ${userData.grade} · đổi lớp`;
+  document.getElementById('home-points').textContent = userData.points;
+
+  renderWeekRow();
+  renderStreak();
+  renderAttendanceButton();
+  renderStones();
+  renderTaskProgress();
+}
+function renderWeekRow(){
+  const row = document.getElementById('week-row');
+  row.innerHTML = '';
+  const today = new Date();
+  for(let i=6;i>=0;i--){
+    const d = new Date(today);
+    d.setDate(today.getDate()-i);
+    const y = d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), da=String(d.getDate()).padStart(2,'0');
+    const key = `${y}-${m}-${da}`;
+    const done = !!userData.attendance[key];
+    const isToday = key === todayStr();
+    const dayLabels = ['CN','T2','T3','T4','T5','T6','T7'];
+    const div = document.createElement('div');
+    div.className = 'day-dot' + (done?' done':'') + (isToday?' today':'');
+    div.innerHTML = `<div class="flower">${done?'🌸':''}</div><div>${dayLabels[d.getDay()]}</div>`;
+    row.appendChild(div);
+  }
+}
+function renderStreak(){
+  document.getElementById('streak-line').textContent = `Chuỗi điểm danh: ${userData.streak} ngày 🔥`;
+}
+function renderAttendanceButton(){
+  const btn = document.getElementById('attend-btn');
+  const done = !!userData.attendance[todayStr()];
+  btn.disabled = done;
+  btn.textContent = done ? 'Đã điểm danh hôm nay ✅' : 'Điểm danh ngay ☀️';
+}
+function renderStones(){
+  const row = document.getElementById('stones-row');
+  row.innerHTML = '';
+  const completed = userData.daily.completed || 0;
+  for(let i=0;i<DAILY_TASK_COUNT;i++){
+    const s = document.createElement('div');
+    const isDone = i < completed;
+    const isActive = i === completed;
+    s.className = 'stone' + (isDone?' done':'') + (isActive?' active-stone':'');
+    s.textContent = isDone ? '⭐' : (i+1);
+    row.appendChild(s);
+  }
+}
+function renderTaskProgress(){
+  const completed = userData.daily.completed || 0;
+  document.getElementById('progress-text').textContent = `${completed} / ${DAILY_TASK_COUNT} nhiệm vụ đã hoàn thành`;
+  const btn = document.getElementById('start-task-btn');
+  if(completed >= DAILY_TASK_COUNT){
+    btn.textContent = 'Hoàn thành rồi, mai quay lại nhé! 🎉';
+    btn.disabled = true;
+  } else {
+    btn.textContent = 'Bắt đầu nhiệm vụ 🚀';
+    btn.disabled = false;
+  }
+}
+
+async function doAttendance(){
+  const key = todayStr();
+  if(userData.attendance[key]) return;
+  userData.attendance[key] = true;
+
+  // compute streak: check yesterday
+  const y = new Date();
+  y.setDate(y.getDate()-1);
+  const yKey = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+  userData.streak = userData.attendance[yKey] ? (userData.streak+1) : 1;
+  userData.points += 5;
+
+  renderHome();
+  showToast('🎉 Điểm danh thành công! +5 điểm');
+  await fbSaveUser(currentUser, userData);
+}
+
+/* =========================================================
+   QUESTION GENERATOR
+========================================================= */
+function makeChoices(correct, spread){
+  const set = new Set([correct]);
+  while(set.size < 4){
+    let delta = randInt(-spread, spread);
+    if(delta === 0) delta = spread;
+    let cand = correct + delta;
+    if(cand < 0) cand = correct + Math.abs(delta);
+    set.add(cand);
+  }
+  return shuffle(Array.from(set));
+}
+function fracToStr(num, den){ return `${num}/${den}`; }
+
+function generateQuestion(grade){
+  let a,b,text,correct,choices,type='number';
+  switch(grade){
+    case 1:{
+      const op = Math.random()<0.5 ? '+' : '-';
+      if(op==='+'){ a=randInt(1,15); b=randInt(1,20-a); correct=a+b; }
+      else { a=randInt(5,20); b=randInt(1,a); correct=a-b; }
+      text = `${a} ${op} ${b} = ?`;
+      choices = makeChoices(correct, 3);
+      break;
+    }
+    case 2:{
+      const r = Math.random();
+      if(r<0.6){
+        const op = Math.random()<0.5 ? '+' : '-';
+        if(op==='+'){ a=randInt(10,80); b=randInt(1,99-a); correct=a+b; }
+        else { a=randInt(20,99); b=randInt(1,a); correct=a-b; }
+        text = `${a} ${op} ${b} = ?`;
+        choices = makeChoices(correct, 6);
+      } else {
+        a = randInt(2,5); b = randInt(1,10);
+        correct = a*b;
+        text = `${a} x ${b} = ?`;
+        choices = makeChoices(correct, 4);
+      }
+      break;
+    }
+    case 3:{
+      const r = Math.random();
+      if(r<0.4){
+        a = randInt(1,10); b = randInt(1,10);
+        correct = a*b;
+        text = `${a} x ${b} = ?`;
+        choices = makeChoices(correct, 8);
+      } else if(r<0.7){
+        b = randInt(2,9); correct = randInt(2,12); a = b*correct;
+        text = `${a} : ${b} = ?`;
+        choices = makeChoices(correct, 3);
+      } else {
+        const op = Math.random()<0.5 ? '+' : '-';
+        if(op==='+'){ a=randInt(100,800); b=randInt(10,199); correct=a+b; }
+        else { a=randInt(200,999); b=randInt(10,a-1); correct=a-b; }
+        text = `${a} ${op} ${b} = ?`;
+        choices = makeChoices(correct, 15);
+      }
+      break;
+    }
+    case 4:{
+      const r = Math.random();
+      if(r<0.35){
+        a = randInt(11,50); b = randInt(2,9);
+        correct = a*b;
+        text = `${a} x ${b} = ?`;
+        choices = makeChoices(correct, 20);
+      } else if(r<0.7){
+        // compare fractions with same denom
+        const den = randInt(3,10);
+        let n1 = randInt(1,den-1), n2 = randInt(1,den-1);
+        while(n1===n2) n2 = randInt(1,den-1);
+        text = `Phân số nào lớn hơn: ${fracToStr(n1,den)} hay ${fracToStr(n2,den)}?`;
+        correct = n1>n2 ? fracToStr(n1,den) : fracToStr(n2,den);
+        choices = shuffle([fracToStr(n1,den), fracToStr(n2,den), fracToStr(Math.min(den-1,n1+1),den), fracToStr(Math.max(1,n2-1),den)]);
+        // ensure unique 4 choices with correct included
+        choices = Array.from(new Set(choices));
+        while(choices.length<4){ choices.push(fracToStr(randInt(1,den-1),den)); choices = Array.from(new Set(choices)); }
+        type='text';
+        break;
+      } else {
+        const op = Math.random()<0.5 ? '+' : '-';
+        if(op==='+'){ a=randInt(1000,5000); b=randInt(100,3000); correct=a+b; }
+        else { a=randInt(3000,9000); b=randInt(100,a-1); correct=a-b; }
+        text = `${a} ${op} ${b} = ?`;
+        choices = makeChoices(correct, 50);
+      }
+      break;
+    }
+    case 5:
+    default:{
+      const r = Math.random();
+      if(r<0.4){
+        // decimal addition/subtraction
+        a = Math.round((randInt(10,90)/10)*10)/10;
+        b = Math.round((randInt(10,90)/10)*10)/10;
+        const op = Math.random()<0.5 ? '+' : '-';
+        if(op==='-' && b>a){ [a,b]=[b,a]; }
+        correct = Math.round((op==='+'?a+b:a-b)*10)/10;
+        text = `${a.toFixed(1)} ${op} ${b.toFixed(1)} = ?`;
+        const candSet = new Set([correct]);
+        while(candSet.size<4){
+          let delta = (randInt(-10,10))/10;
+          if(delta===0) delta=0.5;
+          let cand = Math.round((correct+delta)*10)/10;
+          if(cand<0) cand = Math.abs(cand);
+          candSet.add(cand);
+        }
+        choices = shuffle(Array.from(candSet)).map(v=>v.toFixed(1));
+        correct = correct.toFixed(1);
+        type='text';
+      } else if(r<0.7){
+        // percentage of number
+        const percents = [10,20,25,50,75];
+        const p = percents[randInt(0,percents.length-1)];
+        const base = randInt(2,40)*10;
+        correct = Math.round(base*p/100);
+        text = `${p}% của ${base} là bao nhiêu?`;
+        choices = makeChoices(correct, Math.max(5, Math.round(correct*0.3)));
+      } else {
+        // fraction addition same denom
+        const den = randInt(4,10);
+        let n1 = randInt(1,den-2), n2 = randInt(1,den-1-n1);
+        correct = fracToStr(n1+n2, den);
+        text = `${fracToStr(n1,den)} + ${fracToStr(n2,den)} = ?`;
+        const set = new Set([correct]);
+        while(set.size<4){
+          let variant = fracToStr(Math.max(1,Math.min(den, n1+n2+randInt(-2,2))), den);
+          set.add(variant);
+        }
+        choices = shuffle(Array.from(set));
+        type='text';
+      }
+      break;
+    }
+  }
+  return { text, correct: String(correct), choices: choices.map(String), type };
+}
+
+function buildDailyQuestions(grade){
+  const qs = [];
+  for(let i=0;i<DAILY_TASK_COUNT;i++){
+    qs.push(generateQuestion(grade));
+  }
+  return qs;
+}
+
+/* =========================================================
+   QUIZ FLOW
+========================================================= */
+function startNextTask(){
+  if(userData.daily.completed >= DAILY_TASK_COUNT) return;
+  quizState = {
+    questions: buildDailyQuestions(userData.grade),
+    index: 0,
+    correctCount: 0
+  };
+  showScreen('screen-quiz');
+  renderQuizQuestion();
+}
+function exitQuiz(){
+  showScreen('screen-home');
+}
+function renderQuizQuestion(){
+  const remainingInSession = quizState.questions.length;
+  const idx = quizState.index;
+  document.getElementById('quiz-progress-text').textContent = `Câu ${idx+1} / ${remainingInSession}`;
+  document.getElementById('q-text').textContent = quizState.questions[idx].text;
+  document.getElementById('feedback-msg').textContent = '';
+  document.getElementById('feedback-msg').className = 'feedback-msg';
+  document.getElementById('mascot-bubble').textContent = ACCOUNTS[currentUser].emoji;
+
+  const grid = document.getElementById('choices-grid');
+  grid.innerHTML = '';
+  quizState.questions[idx].choices.forEach(choice=>{
+    const b = document.createElement('button');
+    b.className = 'choice-btn';
+    b.textContent = choice;
+    b.onclick = () => handleAnswer(choice, b);
+    grid.appendChild(b);
+  });
+}
+function handleAnswer(choice, btnEl){
+  const q = quizState.questions[quizState.index];
+  const allBtns = document.querySelectorAll('.choice-btn');
+  allBtns.forEach(b=>b.classList.add('disabled'));
+
+  const feedback = document.getElementById('feedback-msg');
+  const mascot = document.getElementById('mascot-bubble');
+  const isCorrect = String(choice) === String(q.correct);
+
+  if(isCorrect){
+    btnEl.classList.add('correct');
+    feedback.textContent = 'Chính xác! Giỏi quá! 🎉';
+    feedback.className = 'feedback-msg good';
+    mascot.textContent = '🥳';
+    quizState.correctCount++;
+  } else {
+    btnEl.classList.add('wrong');
+    allBtns.forEach(b=>{ if(b.textContent === String(q.correct)) b.classList.add('correct'); });
+    feedback.textContent = `Chưa đúng, đáp án là ${q.correct} nhé!`;
+    feedback.className = 'feedback-msg bad';
+    mascot.textContent = '🥺';
+  }
+
+  setTimeout(()=>{
+    quizState.index++;
+    if(quizState.index >= quizState.questions.length){
+      finishQuiz();
+    } else {
+      renderQuizQuestion();
+    }
+  }, 1200);
+}
+async function finishQuiz(){
+  const correct = quizState.correctCount;
+  const total = quizState.questions.length;
+  const pointsEarned = correct * 2 + (correct===total ? 5 : 0);
+
+  userData.daily.completed = Math.min(DAILY_TASK_COUNT, (userData.daily.completed||0) + total);
+  userData.daily.correct = (userData.daily.correct||0) + correct;
+  userData.points += pointsEarned;
+
+  await fbSaveUser(currentUser, userData);
+
+  const stars = correct===total ? 3 : (correct>=Math.ceil(total*0.6) ? 2 : 1);
+  document.getElementById('result-emoji').textContent = stars===3 ? '🏆' : (stars===2 ? '🎉' : '💪');
+  document.getElementById('result-sub').textContent = `Em trả lời đúng ${correct}/${total} câu`;
+  document.getElementById('stars-row').innerHTML = '⭐'.repeat(stars) + '<span style="opacity:0.25;">' + '⭐'.repeat(3-stars) + '</span>';
+  document.getElementById('res-correct').textContent = `${correct}/${total}`;
+  document.getElementById('res-points').textContent = `+${pointsEarned}`;
+  document.getElementById('res-total').textContent = userData.points;
+
+  showScreen('screen-result');
+}
+function backToHome(){
+  renderHome();
+  showScreen('screen-home');
+}
+
+/* =========================================================
+   INIT / AUTO LOGIN
+========================================================= */
+window.addEventListener('DOMContentLoaded', async ()=>{
+  const saved = localStorage.getItem('vth_current_user');
+  if(saved && ACCOUNTS[saved]){
+    currentUser = saved;
+    let data = await fbGetUser(currentUser);
+    if(!data){ data = defaultUserData(currentUser); await fbSaveUser(currentUser, data); }
+    if(!data.daily || data.daily.date !== todayStr()){
+      data.daily = { date: todayStr(), completed: 0, correct: 0 };
+    }
+    if(!data.attendance) data.attendance = {};
+    userData = data;
+    if(!userData.grade || userData.grade < 1){
+      showScreen('screen-grade');
+    } else {
+      enterHome();
+    }
+  }
+});
+</script>
+</body>
+</html>
